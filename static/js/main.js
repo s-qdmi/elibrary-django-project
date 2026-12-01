@@ -1,11 +1,7 @@
 // 1. Load Header and Footer dynamically using jQuery's .load()
-$('#header-placeholder').load('components/header.html', function() {
-    // Once the header is loaded, initialize the navbar logic
+$(document).ready(function() {
     initializeNavbar();
 });
-
-$('#footer-placeholder').load('components/footer.html');
-
 
 // 2. Initialize Navbar (Active links & Dark Mode)
 function initializeNavbar() {
