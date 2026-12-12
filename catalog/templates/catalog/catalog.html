@@ -1,1 +1,70 @@
-<p>Placeholder HTML for the catalog page</p>
+{% extends 'base.html' %}
+
+{% block title %}eLibrary Catalog{% endblock %}
+
+{% block content %}
+    <section class="text-center mb-5">
+        <h1 class="display-4 fw-bold">Book catalog</h1>
+        <p class="lead text-muted">Browse our collection of books</p>
+    </section>
+
+    {% if categories %}
+    <section class="mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title mb-3"><i class="bi bi-tags-fill text-primary me-2"></i>Categories</h5>
+                <div class="d-flex flex-wrap gap-2">
+                    <!-- Placeholder for search by category -->
+                    {% for category in categories %}
+                        <a class="badge bg-secondary text-decoration-none">
+                            {{ category.name }}
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="mb-5">
+        {% if books %}
+            <div class="row g-4">
+                {% for book in books %}
+                    <div class="col-md-4 col-lg-3">
+                        <div class="card border-0 shadow-sm h-100">
+                            {% if book.cover_image %}
+                                <img src="{{ book.cover_image.url }}" 
+                                     class="card-img-top" 
+                                     alt="Cover of {{ book.title }}"
+                                     style="height: 250px; object-fit: cover;">
+                            {% else %}
+                                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" 
+                                     style="height: 250px;">
+                                    <i class="bi bi-book display-1 text-muted"></i>
+                                </div>
+                            {% endif %}
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="card-title fw-bold">{{ book.title }}</h5>
+                                <p class="text-muted small mb-2">by {{ book.author }}</p>
+                                <p class="card-text text-muted small flex-grow-1">
+                                    {{ book.description|truncatewords:20 }}
+                                </p>
+                                <div class="mt-auto">
+                                    <p class="h5 text-primary fw-bold mb-2">${{ book.price }}</p>
+                                    <a href="{% url 'catalog:book_detail' book.slug %}" class="btn btn-outline-primary w-100">
+                                        <i class="bi bi-eye me-1"></i>View Details
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-inbox display-1 text-muted"></i>
+                <p class="lead mt-3">No books available at the moment.</p>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

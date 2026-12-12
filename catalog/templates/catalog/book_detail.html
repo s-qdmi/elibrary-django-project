@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ book.title }} - eLibrary{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <div class="col-md-4">
+            {% if book.cover_image %}
+                <img src="{{ book.cover_image.url }}" 
+                     class="img-fluid rounded shadow-sm" 
+                     alt="{{ book.title }}">
+            {% endif %}
+        </div>
+        <div class="col-md-8">
+            <h1 class="display-5 fw-bold">{{ book.title }}</h1>
+            <p class="lead text-muted">by {{ b**/migrations/ook.author }}</p>
+            
+            <div class="mb-3">
+                <span class="badge bg-secondary">{{ book.category.name }}</span>
+                {% if book.is_in_stock %}
+                    <span class="badge bg-success">In Stock</span>
+                {% else %}
+                    <span class="badge bg-danger">Out of Stock</span>
+                {% endif %}
+            </div>
+            
+            <p class="fs-5">{{ book.description }}</p>
+            
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-1"><strong>ISBN:</strong> {{ book.isbn }}</p>
+                            {% if book.publisher %}
+                                <p class="mb-1"><strong>Publisher:</strong> {{ book.publisher }}</p>
+                            {% endif %}
+                            {% if book.published_date %}
+                                <p class="mb-1"><strong>Published:</strong> {{ book.published_date|date:"Y" }}</p>
+                            {% endif %}
+                            {% if book.page_count %}
+                                <p class="mb-1"><strong>Pages:</strong> {{ book.page_count }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <p class="h3 text-primary fw-bold">${{ book.price }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
