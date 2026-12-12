@@ -1,19 +1,16 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}Catalog - eLibrary{% endblock %}
 
-{% block content %}
-<style>
-    .book-card .card {
-        transition: transform .18s ease, box-shadow .18s ease;
-    }
-    .book-card .card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 .5rem 1.25rem rgba(0, 0, 0, .12) !important;
-    }
-</style>
+{% block head-extra %}
+    <script src="{% static 'catalog/js/catalog.js' %}" defer></script>
+{% endblock %}
 
-<section class="text-center mb-5">
+{% block content %}
+<link rel="stylesheet" href="{% static 'catalog/css/catalog.css' %}">
+
+<section class="text-center mb-4">
     <h1 class="display-4 fw-bold">Book Catalog</h1>
     <p class="lead text-muted">Browse our collection of books</p>
 </section>
@@ -30,16 +27,34 @@
                     <span class="badge bg-secondary">{{ category.name }}</span>
                 {% endfor %}
             </div>
-            <p class="text-muted small mt-3 mb-0">
-                {{ books|length }} book{{ books|length|pluralize }} available
-            </p>
         </div>
     </div>
 </section>
 {% endif %}
 
-<section class="mb-5">
-    {% if books %}
+<section id="results" class="catalog-results mb-5">
+
+    {% if total_results %}
+
+        <div class="catalog-toolbar">
+            <p class="catalog-toolbar__count">
+                Showing <strong>{{ start_index }}&ndash;{{ end_index }}</strong>
+                of <strong>{{ total_results }}</strong> book{{ total_results|pluralize }}
+            </p>
+            <form class="catalog-toolbar__perpage" method="get" action="{% url 'catalog:catalog' %}">
+                <label for="per-page">Per page</label>
+                <select name="per_page" id="per-page" class="form-select form-select-sm"
+                        onchange="this.form.submit()">
+                    {% for n in per_page_choices %}
+                        <option value="{{ n }}" {% if n == per_page %}selected{% endif %}>{{ n }}</option>
+                    {% endfor %}
+                </select>
+                <noscript>
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">Apply</button>
+                </noscript>
+            </form>
+        </div>
+
         <div class="row g-4">
             {% for book in books %}
                 <div class="col-md-4 col-lg-3 book-card">
@@ -48,6 +63,7 @@
                             <img src="{{ book.cover_image.url }}"
                                  class="card-img-top"
                                  alt="Cover of {{ book.title }}"
+                                 loading="lazy" decoding="async"
                                  style="height: 250px; object-fit: cover;">
                         {% else %}
                             <div class="card-img-top bg-light d-flex align-items-center justify-content-center"
@@ -73,11 +89,77 @@
                 </div>
             {% endfor %}
         </div>
+
+        {% if paginator.num_pages > 1 %}
+            <nav class="catalog-pager" aria-label="Catalog pages">
+                {% if page_obj.has_previous %}
+                    <a class="catalog-pager__step" rel="prev"
+                       href="?page={{ page_obj.previous_page_number }}{{ query_suffix }}#results">
+                        <i class="bi bi-chevron-left" aria-hidden="true"></i><span>Previous</span>
+                    </a>
+                {% else %}
+                    <span class="catalog-pager__step is-disabled" aria-disabled="true">
+                        <i class="bi bi-chevron-left" aria-hidden="true"></i><span>Previous</span>
+                    </span>
+                {% endif %}
+
+                <ol class="catalog-pager__nums">
+                    {% for link in page_links %}
+                        {% if link.ellipsis %}
+                            <li class="catalog-pager__gap" aria-hidden="true">&hellip;</li>
+                        {% elif link.current %}
+                            <li>
+                                <span class="catalog-pager__num is-current" aria-current="page">
+                                    {{ link.number }}
+                                </span>
+                            </li>
+                        {% else %}
+                            <li>
+                                <a class="catalog-pager__num"
+                                   href="?page={{ link.number }}{{ query_suffix }}#results"
+                                   aria-label="Page {{ link.number }}">{{ link.number }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                </ol>
+
+                {% if page_obj.has_next %}
+                    <a class="catalog-pager__step" rel="next"
+                       href="?page={{ page_obj.next_page_number }}{{ query_suffix }}#results">
+                        <span>Next</span><i class="bi bi-chevron-right" aria-hidden="true"></i>
+                    </a>
+                {% else %}
+                    <span class="catalog-pager__step is-disabled" aria-disabled="true">
+                        <span>Next</span><i class="bi bi-chevron-right" aria-hidden="true"></i>
+                    </span>
+                {% endif %}
+            </nav>
+
+            <div class="catalog-pager__foot">
+                <p class="catalog-pager__meta">
+                    Page {{ page_obj.number }} of {{ paginator.num_pages }}
+                    <span class="catalog-pager__hint">
+                        <kbd>&larr;</kbd><kbd>&rarr;</kbd> to turn pages
+                    </span>
+                </p>
+                <form class="catalog-jump" method="get" action="{% url 'catalog:catalog' %}">
+                    <input type="hidden" name="per_page" value="{{ per_page }}">
+                    <label for="jump-page">Jump to</label>
+                    <input type="number" id="jump-page" name="page"
+                           class="form-control form-control-sm"
+                           min="1" max="{{ paginator.num_pages }}"
+                           value="{{ page_obj.number }}" required>
+                    <button type="submit" class="btn btn-sm btn-outline-primary">Go</button>
+                </form>
+            </div>
+        {% endif %}
+
     {% else %}
         <div class="text-center py-5">
             <i class="bi bi-inbox display-1 text-muted"></i>
             <p class="lead mt-3">No books available at the moment.</p>
         </div>
     {% endif %}
+
 </section>
 {% endblock %}
