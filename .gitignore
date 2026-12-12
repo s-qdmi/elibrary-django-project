@@ -14,3 +14,5 @@ db.sqlite3
 *.log
 staticfiles/
 media/
+**/migrations/*.py
+!**/migrations/__init__.py
