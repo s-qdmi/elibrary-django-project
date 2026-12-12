@@ -65,7 +65,7 @@ class Book(models.Model):
     is_available = models.BooleanField(default=True)
 
     class Meta:
-        ordering = ['-created_at']
+        ordering = ['-created_at', 'id']
 
     def __str__(self):
         return f"{self.title} by {self.author}"
