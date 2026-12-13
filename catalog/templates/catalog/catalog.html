@@ -45,7 +45,7 @@
     <div class="catalog-toolbar__search">
         <label for="filter-q" class="visually-hidden">Search books</label>
         <div class="input-group">
-            <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
             <input type="search" id="filter-q" name="q" class="form-control" 
                 placeholder="Title, author, or ISBN..." value="{{ current_query }}">
             <button type="button" class="btn btn-outline-secondary" id="clear-search" {% if not current_query %}hidden{% endif %}>
