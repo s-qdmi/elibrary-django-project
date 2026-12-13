@@ -15,16 +15,24 @@
     <p class="lead text-muted">Browse our collection of books</p>
 </section>
 
+<!-- Categories buttons -->
 {% if categories %}
 <section class="mb-4">
     <div class="card border-0 shadow-sm">
-        <div class="card-body">
-            <h5 class="card-title mb-3">
-                <i class="bi bi-tags-fill text-primary me-2"></i>Categories
-            </h5>
-            <div class="d-flex flex-wrap gap-2">
+        <div class="card-body py-3">
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <span class="text-muted small fw-bold text-uppercase me-2">Categories:</span>
+                <button type="button"
+                        class="btn btn-sm {% if not current_category %}btn-primary{% else %}btn-outline-secondary{% endif %} cat-chip"
+                        data-category="">
+                    All
+                </button>
                 {% for category in categories %}
-                    <span class="badge bg-secondary">{{ category.name }}</span>
+                    <button type="button"
+                            class="btn btn-sm {% if category.slug == current_category %}btn-primary{% else %}btn-outline-secondary{% endif %} cat-chip"
+                            data-category="{{ category.slug }}">
+                        {{ category.name }}
+                    </button>
                 {% endfor %}
             </div>
         </div>
@@ -32,27 +40,64 @@
 </section>
 {% endif %}
 
+<form id="catalog-filters" method="get" action="{% url 'catalog:catalog' %}" class="catalog-toolbar__filters">
+    <!-- Search box -->
+    <div class="catalog-toolbar__search">
+        <label for="filter-q" class="visually-hidden">Search books</label>
+        <div class="input-group">
+            <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+            <input type="search" id="filter-q" name="q" class="form-control" 
+                placeholder="Title, author, or ISBN..." value="{{ current_query }}">
+            <button type="button" class="btn btn-outline-secondary" id="clear-search" {% if not current_query %}hidden{% endif %}>
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Sort by drop down -->
+    <div class="catalog-toolbar__sort">
+        <label for="filter-sort" class="visually-hidden">Sort by</label>
+        <select id="filter-sort" name="sort" class="form-select form-select-sm">
+            {% for value, label in sort_choices %}
+                <option value="{{ value }}" {% if value == current_sort %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <!-- Items per page drop down -->
+    <div class="catalog-toolbar__perpage">
+        <label for="filter-perpage" class="visually-hidden">Items per page</label>
+        <select id="filter-perpage" name="per_page" class="form-select form-select-sm">
+            {% for n in per_page_choices %}
+                <option value="{{ n }}" {% if n == per_page %}selected{% endif %}>{{ n }} / page</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <input type="hidden" name="category" value="{{ current_category }}">
+    <input type="hidden" name="in_stock" value="{% if current_in_stock %}1{% else %}0{% endif %}">
+    <input type="hidden" name="page" value="1">
+</form>
+
+<!-- Results -->
 <section id="results" class="catalog-results mb-5">
 
     {% if total_results %}
 
+        <!-- Toolbar with search features -->
         <div class="catalog-toolbar">
             <p class="catalog-toolbar__count">
                 Showing <strong>{{ start_index }}&ndash;{{ end_index }}</strong>
                 of <strong>{{ total_results }}</strong> book{{ total_results|pluralize }}
             </p>
-            <form class="catalog-toolbar__perpage" method="get" action="{% url 'catalog:catalog' %}">
-                <label for="per-page">Per page</label>
-                <select name="per_page" id="per-page" class="form-select form-select-sm"
-                        onchange="this.form.submit()">
-                    {% for n in per_page_choices %}
-                        <option value="{{ n }}" {% if n == per_page %}selected{% endif %}>{{ n }}</option>
-                    {% endfor %}
-                </select>
-                <noscript>
-                    <button type="submit" class="btn btn-sm btn-outline-secondary">Apply</button>
-                </noscript>
-            </form>
+        </div>
+
+        <!-- Hide out of stock checkbox -->
+        <div class="d-flex justify-content-end mb-3">
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="filter-instock" {% if current_in_stock %}checked{% endif %}>
+                <label class="form-check-label small fw-bold" for="filter-instock">Hide out of stock</label>
+            </div>
         </div>
 
         <div class="row g-4">
@@ -94,7 +139,7 @@
             <nav class="catalog-pager" aria-label="Catalog pages">
                 {% if page_obj.has_previous %}
                     <a class="catalog-pager__step" rel="prev"
-                       href="?page={{ page_obj.previous_page_number }}{{ query_suffix }}#results">
+                       href="?page={{ page_obj.previous_page_number }}{% if active_params %}&{{ active_params.urlencode }}{% endif %}#results">
                         <i class="bi bi-chevron-left" aria-hidden="true"></i><span>Previous</span>
                     </a>
                 {% else %}
@@ -143,7 +188,9 @@
                     </span>
                 </p>
                 <form class="catalog-jump" method="get" action="{% url 'catalog:catalog' %}">
-                    <input type="hidden" name="per_page" value="{{ per_page }}">
+                    {% for key, value in active_params.items %}
+                        <input type="hidden" name="{{ key }}" value="{{ value }}">
+                    {% endfor %}
                     <label for="jump-page">Jump to</label>
                     <input type="number" id="jump-page" name="page"
                            class="form-control form-control-sm"
