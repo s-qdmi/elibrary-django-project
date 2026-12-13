@@ -35,6 +35,9 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    # Django Unfold, must be before django.contrib.admin
+    'jazzmin',
+
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -52,7 +55,6 @@ INSTALLED_APPS = [
     'accounts',
     'cart',
     'orders',
-    'staff',
 ]
 
 # Crispy Forms configuration

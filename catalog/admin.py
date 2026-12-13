@@ -1,39 +1,53 @@
 from django.contrib import admin
+from django.utils.html import format_html
+from django.urls import reverse
 from .models import Category, Book
 
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
     list_display = ('name', 'slug', 'created_at')
-    search_fields = ('name', 'description')
     prepopulated_fields = {'slug': ('name',)}
-    ordering = ('name',)
+    search_fields = ('name',)
 
 
 @admin.register(Book)
 class BookAdmin(admin.ModelAdmin):
-    list_display = ('title', 'author', 'isbn', 'category', 'price', 'stock', 'is_available')
-    list_filter = ('category', 'is_available', 'published_date')
-    search_fields = ('title', 'author', 'isbn', 'description')
+    list_display = ('id', 'actions_buttons', 'title', 'author', 'category', 'price', 'stock', 'is_available')
+    list_display_links = ('id',)
+    list_filter = ('category', 'is_available', 'created_at')
+    search_fields = ('title', 'author', 'isbn')
     prepopulated_fields = {'slug': ('title',)}
     list_editable = ('price', 'stock', 'is_available')
     readonly_fields = ('created_at', 'updated_at')
-    ordering = ('-created_at',)
+    
+    def actions_buttons(self, obj):
+        """Display Edit and Delete buttons together."""
+        edit_url = reverse('admin:catalog_book_change', args=[obj.id])
+        delete_url = reverse('admin:catalog_book_delete', args=[obj.id])
+        return format_html(
+            '<a class="btn btn-sm btn-primary me-1" href="{}">Edit</a>'
+            '<a class="btn btn-sm btn-danger" href="{}">Delete</a>',
+            edit_url,
+            delete_url
+        )
+    actions_buttons.short_description = 'Actions'
     
     fieldsets = (
         ('Basic Info', {
-            'fields': ('title', 'slug', 'author', 'isbn', 'description')
+            'fields': ('title', 'author', 'isbn', 'category', 'slug', 'description')
         }),
         ('Pricing & Stock', {
             'fields': ('price', 'stock', 'is_available')
         }),
-        ('Classification', {
-            'fields': ('category', 'publisher', 'published_date', 'page_count')
+        ('Publication Details', {
+            'fields': ('publisher', 'published_date', 'page_count'),
+            'classes': ('collapse',)
         }),
-        ('Media', {
+        ('Media Files', {
             'fields': ('cover_image', 'ebook_file', 'audio_file')
         }),
-        ('Tracking', {
+        ('Timestamps', {
             'fields': ('created_at', 'updated_at'),
             'classes': ('collapse',)
         }),
