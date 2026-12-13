@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     'catalog',
     'accounts',
     'cart',
+    'orders',
 ]
 
 # Crispy Forms configuration
