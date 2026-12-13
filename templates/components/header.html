@@ -22,6 +22,18 @@
             <!-- Authentication Links -->
             <ul class="navbar-nav mb-2 mb-lg-0">
                 {% if user.is_authenticated %}
+                    <!-- Cart Icon (only for logged-in users) -->
+                    <li class="nav-item me-3">
+                        <a class="nav-link position-relative" href="{% url 'cart:cart_detail' %}" title="Shopping Cart">
+                            <i class="bi bi-cart3 fs-5"></i>
+                            {% if cart_item_count > 0 %}
+                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                    style="font-size: 0.65rem;">
+                                    {{ cart_item_count }}
+                                </span>
+                            {% endif %}
+                        </a>
+                    </li>
                     <!-- Logged in: Show user dropdown -->
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" id="userMenu" role="button" data-bs-toggle="dropdown" aria-expanded="false">

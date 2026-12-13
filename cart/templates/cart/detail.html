@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Shopping Cart - eLibrary{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h1 class="mb-4">
+        <i class="bi bi-cart3 me-2"></i>Shopping Cart
+    </h1>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    {% if cart %}
+        <div class="card shadow-sm">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead class="table">
+                            <tr>
+                                <th>Book</th>
+                                <th class="text-center">Quantity</th>
+                                <th class="text-end">Price</th>
+                                <th class="text-end">Total</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in cart %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if item.book.cover_image %}
+                                                <img src="{{ item.book.cover_image.url }}"
+                                                     alt="{{ item.book.title }}"
+                                                     class="me-3 rounded"
+                                                     style="width: 60px; height: 80px; object-fit: cover;">
+                                            {% else %}
+                                                <div class="me-3 bg-light rounded d-flex align-items-center justify-content-center"
+                                                     style="width: 60px; height: 80px;">
+                                                    <i class="bi bi-book text-muted"></i>
+                                                </div>
+                                            {% endif %}
+                                            <div>
+                                                <a href="{% url 'catalog:book_detail' item.book.slug %}"
+                                                   class="text-decoration-none fw-bold">
+                                                    {{ item.book.title }}
+                                                </a>
+                                                <div class="text-muted small">by {{ item.book.author }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <form method="post" action="{% url 'cart:cart_update' item.book.id %}" class="d-flex justify-content-center align-items-center gap-2">
+                                            {% csrf_token %}
+                                            <input type="number" name="quantity" value="{{ item.quantity }}"
+                                                   min="1" max="{{ item.book.stock }}"
+                                                   class="form-control form-control-sm" style="width: 70px;">
+                                            <button type="submit" class="btn btn-sm btn-outline-primary">
+                                                <i class="bi bi-check-lg"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                    <td class="text-end">${{ item.price|floatformat:2 }}</td>
+                                    <td class="text-end fw-bold">${{ item.total_price|floatformat:2 }}</td>
+                                    <td class="text-end">
+                                        <form method="post" action="{% url 'cart:cart_remove' item.book.id %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                    title="Remove from cart">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot class="table">
+                            <tr>
+                                <th colspan="3" class="text-end fs-5">Total:</th>
+                                <th class="text-end fs-4 text-primary">${{ total_price|floatformat:2 }}</th>
+                                <th></th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer d-flex justify-content-between align-items-center">
+                <a href="{% url 'catalog:catalog' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Continue Shopping
+                </a>
+                <a href="#" class="btn btn-primary btn-lg disabled">
+                    <i class="bi bi-credit-card me-1"></i>Proceed to Checkout
+                </a>
+            </div>
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-cart-x display-1 text-muted"></i>
+            <p class="lead mt-3">Your cart is empty.</p>
+            <a href="{% url 'catalog:catalog' %}" class="btn btn-primary mt-2">
+                <i class="bi bi-book me-1"></i>Browse the Catalog
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
