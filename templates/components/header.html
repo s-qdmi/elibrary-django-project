@@ -12,6 +12,10 @@
                 <li class="nav-item"><a class="nav-link" href="{% url 'pages:home' %}">Home</a></li>
                 <li class="nav-item"><a class="nav-link" href="{% url 'pages:about' %}">About</a></li>
                 <li class="nav-item"><a class="nav-link" href="{% url 'catalog:catalog' %}">Catalog</a></li>
+                <!-- My Purchases (only for logged-in users) -->
+                {% if user.is_authenticated %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'orders:purchases' %}">My Purchases</a></li>
+                {% endif %}
                 <li class="nav-item"><a class="nav-link" href="{% url 'pages:contact' %}">Contact</a></li>
             </ul>
             
