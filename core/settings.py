@@ -42,11 +42,19 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
+    #Third party apps
+    'crispy_forms',
+    'crispy_bootstrap5',
+
     # Custom apps
     'pages',
     'catalog',
     'accounts',
 ]
+
+# Crispy Forms configuration
+CRISPY_ALLOWED_TEMPLATE_PACKS = 'bootstrap5'
+CRISPY_TEMPLATE_PACK = 'bootstrap5'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
