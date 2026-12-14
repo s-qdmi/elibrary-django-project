@@ -1,6 +1,12 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}{{ book.title }} - eLibrary{% endblock %}
+
+{% block head-extra %}
+<link rel="stylesheet" href="{% static 'catalog/css/book_detail.css' %}">
+<script src="{% static 'catalog/js/book_detail.js' %}" defer></script>
+{% endblock %}
 
 {% block content %}
 <nav aria-label="breadcrumb" class="mb-4">
@@ -134,6 +140,124 @@
                     to add this book to your cart.
                 </div>
             {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Reviews Section -->
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="bi bi-chat-left-text me-2"></i>Customer Reviews</h4>
+            </div>
+            <div class="card-body">
+                <!-- Rating Summary -->
+                <div class="d-flex align-items-center justify-content-between mb-4 pb-4 border-bottom">
+                    <div>
+                        <div class="h4 mb-1">
+                            <span id="avg-rating-display">{{ avg_rating }}</span>
+                            <span class="text-warning">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= avg_rating %}
+                                        <i class="bi bi-star-fill"></i>
+                                    {% elif forloop.counter|add:"-0.5" <= avg_rating %}
+                                        <i class="bi bi-star-half"></i>
+                                    {% else %}
+                                        <i class="bi bi-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </span>
+                        </div>
+                        <small class="text-muted"><span id="review-count-display">{{ review_count }}</span> review{{ review_count|pluralize }}</small>
+                    </div>
+                </div>
+                
+                <!-- Review Form (only for logged-in users) -->
+                {% if user.is_authenticated %}
+                    <div id="review-form-container" class="mb-4 pb-4 border-bottom">
+                        <h5 class="mb-3">
+                            {% if user_review %}
+                                Update Your Review
+                            {% else %}
+                                Write a Review
+                            {% endif %}
+                        </h5>
+                        
+                        <div id="review-alert" class="alert d-none" role="alert"></div>
+                        
+                        <form id="review-form" data-book-id="{{ book.id }}">
+                            {% csrf_token %}
+                            
+                            <!-- Star Rating Input -->
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Your Rating</label>
+                                <div class="star-rating" id="star-rating">
+                                    <input type="hidden" name="rating" id="rating-input" value="{% if user_review %}{{ user_review.rating }}{% endif %}">
+                                    {% for i in "12345" %}
+                                        <i class="bi bi-star star" data-value="{{ forloop.counter }}" 
+                                           {% if user_review and forloop.counter <= user_review.rating %}style="color: #ffc107;"{% endif %}></i>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            
+                            <!-- Comment -->
+                            <div class="mb-3">
+                                <label for="comment" class="form-label fw-bold">Your Review (optional)</label>
+                                <textarea name="comment" id="comment" class="form-control" rows="3" 
+                                          maxlength="1000" placeholder="Share your thoughts about this book...">{% if user_review %}{{ user_review.comment }}{% endif %}</textarea>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary" id="submit-review-btn">
+                                <i class="bi bi-send me-1"></i>
+                                {% if user_review %}Update Review{% else %}Submit Review{% endif %}
+                            </button>
+                            
+                            {% if user_review %}
+                                <button type="button" class="btn btn-outline-danger ms-2" id="delete-review-btn" data-review-id="{{ user_review.id }}">
+                                    <i class="bi bi-trash me-1"></i>Delete Review
+                                </button>
+                            {% endif %}
+                        </form>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info mb-4">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="alert-link">Log in</a>
+                        to write a review.
+                    </div>
+                {% endif %}
+                
+                <!-- Reviews List -->
+                <div id="reviews-list">
+                    {% if reviews %}
+                        {% for review in reviews %}
+                            <div class="review-item mb-3 pb-3 {% if not forloop.last %}border-bottom{% endif %}">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <strong>{{ review.user.username }}</strong>
+                                        <span class="text-warning ms-2">
+                                            {% for i in "12345" %}
+                                                {% if forloop.counter <= review.rating %}
+                                                    <i class="bi bi-star-fill"></i>
+                                                {% else %}
+                                                    <i class="bi bi-star"></i>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </span>
+                                        <small class="text-muted ms-2">{{ review.created_at|date:"M d, Y" }}</small>
+                                    </div>
+                                </div>
+                                {% if review.comment %}
+                                    <p class="mt-2 mb-0">{{ review.comment|linebreaks }}</p>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted mb-0">No reviews yet. Be the first to review this book!</p>
+                    {% endif %}
+                </div>
+            </div>
         </div>
     </div>
 </div>

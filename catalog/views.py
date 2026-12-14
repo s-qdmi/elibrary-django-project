@@ -1,9 +1,14 @@
 from django.shortcuts import render, get_object_or_404
 from django.core.paginator import Paginator
-from django.db.models import Q
+from django.db.models import Q, Avg, Count
 
-from .models import Book, Category
+from .models import Book, Category, Review
 from tracking.models import BookView, SearchTerm
+
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
+from django.contrib.auth.decorators import login_required
+from .forms import ReviewForm
 
 # The number of books shown per page by default
 DEFAULT_PER_PAGE = 12
@@ -146,6 +151,18 @@ def book_detail(request, slug):
         ip_address=request.META.get('REMOTE_ADDR')
     )
     
+    # Get reviews and stats
+    reviews = book.reviews.select_related('user').all()
+    stats = book.reviews.aggregate(
+        avg_rating=Avg('rating'),
+        review_count=Count('id')
+    )
+    
+    # Get user's own review (if logged in)
+    user_review = None
+    if request.user.is_authenticated:
+        user_review = book.reviews.filter(user=request.user).first()
+    
     # Get related books (same category, exclude current)
     related_books = Book.objects.filter(
         category=book.category,
@@ -155,4 +172,79 @@ def book_detail(request, slug):
     return render(request, 'catalog/book_detail.html', {
         'book': book,
         'related_books': related_books,
+        'reviews': reviews,
+        'avg_rating': round(stats['avg_rating'] or 0, 1),
+        'review_count': stats['review_count'],
+        'user_review': user_review,
+    })
+
+
+@login_required
+@require_POST
+def submit_review(request, book_id):
+    """AJAX endpoint to submit or update a review."""
+    from django.shortcuts import get_object_or_404
+    book = get_object_or_404(Book, id=book_id, is_available=True)
+    
+    form = ReviewForm(request.POST)
+    if not form.is_valid():
+        return JsonResponse({'success': False, 'error': 'Invalid data.'}, status=400)
+    
+    rating = form.cleaned_data['rating']
+    comment = form.cleaned_data['comment']
+    
+    if rating < 1 or rating > 5:
+        return JsonResponse({'success': False, 'error': 'Rating must be between 1 and 5.'}, status=400)
+    
+    # Create or update the review
+    review, created = Review.objects.update_or_create(
+        user=request.user,
+        book=book,
+        defaults={'rating': rating, 'comment': comment}
+    )
+    
+    # Get updated stats
+    stats = book.reviews.aggregate(
+        avg_rating=Avg('rating'),
+        review_count=Count('id')
+    )
+    
+    return JsonResponse({
+        'success': True,
+        'created': created,
+        'review': {
+            'id': review.id,
+            'rating': review.rating,
+            'comment': review.comment,
+            'username': request.user.username,
+            'created_at': review.created_at.strftime('%b %d, %Y'),
+        },
+        'stats': {
+            'avg_rating': round(stats['avg_rating'] or 0, 1),
+            'review_count': stats['review_count'],
+        }
+    })
+
+
+@login_required
+@require_POST
+def delete_review(request, review_id):
+    """AJAX endpoint to delete a review (only the owner can delete)."""
+    from django.shortcuts import get_object_or_404
+    review = get_object_or_404(Review, id=review_id, user=request.user)
+    book = review.book
+    review.delete()
+    
+    # Get updated stats
+    stats = book.reviews.aggregate(
+        avg_rating=Avg('rating'),
+        review_count=Count('id')
+    )
+    
+    return JsonResponse({
+        'success': True,
+        'stats': {
+            'avg_rating': round(stats['avg_rating'] or 0, 1),
+            'review_count': stats['review_count'],
+        }
     })

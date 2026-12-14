@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
 from django.urls import reverse
-from .models import Category, Book
+from .models import Category, Book, Review
 
 
 @admin.register(Category)
@@ -52,3 +52,11 @@ class BookAdmin(admin.ModelAdmin):
             'classes': ('collapse',)
         }),
     )
+
+
+@admin.register(Review)
+class ReviewAdmin(admin.ModelAdmin):
+    list_display = ('user', 'book', 'rating', 'created_at')
+    list_filter = ('rating', 'created_at', 'book__category')
+    search_fields = ('user__username', 'book__title', 'comment')
+    readonly_fields = ('user', 'book', 'created_at', 'updated_at')

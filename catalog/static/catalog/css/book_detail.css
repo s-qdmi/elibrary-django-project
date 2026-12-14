@@ -1,0 +1,13 @@
+.star-rating .star {
+    font-size: 2rem;
+    cursor: pointer;
+    color: #dee2e6;
+    transition: color 0.2s;
+}
+.star-rating .star:hover,
+.star-rating .star.hover {
+    color: #ffc107;
+}
+.star-rating .star.selected {
+    color: #ffc107;
+}
