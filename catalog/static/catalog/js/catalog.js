@@ -27,7 +27,7 @@ $(function () {
         typingTimer = setTimeout(function () {
             $form.find('input[name="page"]').val(1); // Reset to page 1 on new search
             $form.submit();
-        }, 300); // 300ms delay, change to edit the delay
+        }, 750); // 750ms delay, change to edit the delay
     });
 
     // Clear search button click
