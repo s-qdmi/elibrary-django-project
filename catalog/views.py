@@ -3,6 +3,7 @@ from django.core.paginator import Paginator
 from django.db.models import Q
 
 from .models import Book, Category
+from tracking.models import BookView, SearchTerm
 
 # The number of books shown per page by default
 DEFAULT_PER_PAGE = 12
@@ -56,11 +57,21 @@ def catalog(request):
 
     # Apply search filter
     if query:
+        #Remove whitespace for db
+        clean_query = query.strip()
         books = books.filter(
-            Q(title__icontains=query) |
-            Q(author__icontains=query) |
-            Q(isbn__icontains=query)
+            Q(title__icontains=clean_query) |
+            Q(author__icontains=clean_query) |
+            Q(isbn__icontains=clean_query)
         )
+        
+        # Track the search term for analytics and ignore some noise
+        if len(clean_query) >= 2:
+            SearchTerm.objects.create(
+                term=clean_query,
+                user=request.user if request.user.is_authenticated else None,
+                results_count=books.count()
+            )
 
     # Apply category filter
     if category_slug:
@@ -126,10 +137,22 @@ def catalog(request):
 
 
 def book_detail(request, slug):
-    """Display a single book's details."""
-    book = get_object_or_404(Book, slug=slug)
+    book = get_object_or_404(Book, slug=slug, is_available=True)
     
-    context = {
+    # Track the view
+    BookView.objects.create(
+        user=request.user if request.user.is_authenticated else None,
+        book=book,
+        ip_address=request.META.get('REMOTE_ADDR')
+    )
+    
+    # Get related books (same category, exclude current)
+    related_books = Book.objects.filter(
+        category=book.category,
+        is_available=True
+    ).exclude(id=book.id)[:4]
+    
+    return render(request, 'catalog/book_detail.html', {
         'book': book,
-    }
-    return render(request, 'catalog/book_detail.html', context)
+        'related_books': related_books,
+    })
